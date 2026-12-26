@@ -93,6 +93,9 @@ if(!a||a.length!=2)return null;const r=a.map(coord);return r.some(isNaN)?null:r}
 const noUD=d=>d.replace(/\s*\bN\s*=\s*\d+/gi,'').replace(/\s*\(?\bUD\b\)?/gi,'').trim();
 const BLANK={name:'',loc:'',company:'',client:'',by:'',method:''};
 let STORE={cur:0,list:[]};try{const x=JSON.parse(localStorage.getItem('projects'));if(x&&Array.isArray(x.list)&&x.list[x.cur])STORE=x}catch(e){}
+const SAMPLE_AT=[[4.7921592,6.9740513],[4.7916145,6.9741907],[4.7911529,6.9743799],[4.7906972,6.9746232],[4.7917062,6.9761146]];
+holes=holes.filter(h=>!(h.sample&&h.id=='BH6'));for(const q of STORE.list)if(q)q.holes=q.holes.filter(h=>!(h.sample&&h.id=='BH6'));
+for(const list of[holes,...STORE.list.map(q=>q.holes)])for(const h of list){const m=h.sample&&h.id.match(/^BH([1-5])$/);if(m){[h.lat,h.lon]=SAMPLE_AT[m[1]-1];h.y=h.lat;h.x=h.lon;h.crs='ll'}}
 function keepProject(){STORE.list[STORE.cur]={PJ,holes};try{localStorage.setItem('projects',JSON.stringify(STORE));localStorage.setItem('project',JSON.stringify(PJ))}catch(e){say('This browser could not save. Export your data now.')}
 $('proj').innerHTML=STORE.list.map((q,i)=>'<option value="'+i+'">'+esc(q.PJ.name||'Project '+(i+1))+' ('+q.holes.length+' BH)</option>').join('');$('proj').value=String(STORE.cur);$('pdel').textContent='Delete this project'}
 function offMap(){if(!PJ.state)return[];return holes.filter(h=>{const l=lgaOf(h);return!l||l[1]!=PJ.state||(PJ.lga&&l[0]!=PJ.lga)})}
@@ -125,10 +128,7 @@ watch=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.a
 $('paste').onchange=e=>{const r=pair(e.target.value);if(!r)return say('Paste latitude then longitude, such as 4.791706, 6.976115.');$('crs').value='ll';$('y').value=r[0].toFixed(6);$('x').value=r[1].toFixed(6);say('Coordinates filled.')};
 $('demo').onclick=()=>{if(holes.some(h=>!h.sample))return say('Sample data only loads when you have no boreholes of your own.');const C='silty clay',S='sandy silty clay',Z='clayey silty sand',N='sand';
 const D=[[[1,C],[5,S],[6,Z],[30,N]],[[2,C],[3,S],[5,C],[6,S],[30,N]],[[2,C],[3,S],[6,C],[10,S],[30,N]],[[1,C],[2,S],[3,C],[6,S],[30,N]],[[2,N],[7,S],[13,Z],[30,N]],[[2,N],[3,S],[4,C],[6,S],[12,Z],[30,N]]];
-holes=(D.map((r,i)=>{let t=0;const soil=r.map(([b,n])=>{const l=t+'-'+b+' '+n;t=b;return l}).join('\n'),[bx,by]=sampleBase(),lat=by+(i%2)*.0015,lon=bx+i*.0012;return{id:'BH'+(i+1),sample:true,date:'',lat,lon,x:lon,y:lat,crs:'ll',el:0,int:.75,depth:30,wt:'',soil,L:layersOf(soil,.75,0)}}));draw()};
-function sampleBase(){const l=ADM.l.find(l=>l[1]==PJ.state&&l[0]==PJ.lga)||PJ.state&&ADM.l.find(l=>l[1]==PJ.state);if(!l)return[6.968,4.858];
-const ok=(x,y)=>[0,1,2,3,4,5].every(i=>lgaOf({lon:x+i*.0012,lat:y+(i%2)*.0015})==l),r=l[2].reduce((m,r)=>r.length>m.length?r:m),[a,b,c,d]=bounds(r);
-for(const n of[2,4,8,16,32])for(let i=1;i<n;i++)for(let j=1;j<n;j++){const x=a+(c-a)*i/n,y=b+(d-b)*j/n;if(ok(x,y)&&ADM.w.some(w=>w[2]==l[1]&&within({lon:x,lat:y},w[3])))return[x,y]}return[(a+c)/2,(b+d)/2]}
+holes=(D.slice(0,5).map((r,i)=>{let t=0;const soil=r.map(([b,n])=>{const l=t+'-'+b+' '+n;t=b;return l}).join('\n'),[lat,lon]=SAMPLE_AT[i];return{id:'BH'+(i+1),sample:true,date:'',lat,lon,x:lon,y:lat,crs:'ll',el:0,int:.75,depth:30,wt:'',soil,L:layersOf(soil,.75,0)}}));draw()};
 function edit(h){showForm(true);for(const k of['id','date','crs','x','y','el','int','depth','wt','soil'])$(k).value=h[k];colours();say('Editing '+h.id+'. Add new lines and depth, then save.')}
 $('files').onchange=async e=>{for(const f of e.target.files){try{let g;if(/zip$/i.test(f.name))g=await shp(await f.arrayBuffer());else g=JSON.parse(await f.text());for(const c of[].concat(g))layers.push(...(c.features||[c]).filter(o=>o.geometry))}catch(err){$('mapmsg').textContent='Could not read '+f.name+'. Use GeoJSON or a zipped shapefile.';return}}
 draw();$('mapmsg').textContent+=' Added '+layers.length+' features. Load them again if you reopen this page.'};
@@ -359,7 +359,7 @@ for(const[i,k]of[['pname','name'],['ploc','loc'],['pco','company'],['pclient','c
 const opt=(el,list,first,val)=>{$(el).innerHTML='<option value="">'+first+'</option>'+list.map(n=>'<option>'+esc(n)+'</option>').join('');$(el).value=val||''};
 const lgas=()=>opt('lga',ADM.l.filter(l=>l[1]==PJ.state).map(l=>l[0]).sort(),PJ.state?'All local governments':'Choose a state first',PJ.lga);
 opt('state',[...new Set(ADM.l.map(l=>l[1]))].sort(),'Automatic from boreholes',PJ.state);lgas();
-const choose=()=>{try{localStorage.setItem('project',JSON.stringify(PJ))}catch(e){}if(holes.length&&holes.every(h=>h.sample))$('demo').onclick();else draw();go(tab)};
+const choose=()=>{try{localStorage.setItem('project',JSON.stringify(PJ))}catch(e){}draw();go(tab)};
 $('state').onchange=()=>{PJ.state=$('state').value;PJ.lga='';lgas();choose()};$('lga').onchange=()=>{PJ.lga=$('lga').value;choose()};
 function openProject(i){STORE.cur=i;const q=STORE.list[i];PJ={...BLANK,...q.PJ};holes=q.holes;
 for(const[el,k]of[['pname','name'],['ploc','loc'],['pco','company'],['pclient','client'],['pby','by'],['pmethod','method']])$(el).value=PJ[k];

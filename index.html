@@ -23,18 +23,21 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var
 nav button{flex:1;min-height:64px;padding:6px 2px;border:0;border-top:3px solid transparent;border-radius:0;background:none;color:var(--mute);font-size:12px}
 nav button[aria-current]{border-top-color:var(--act);background:var(--soft);color:var(--act)}
 .card .open:active,button[data-soil]:active{background:#ccfbf1}nav svg{margin:0 auto 4px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+[aria-invalid=true]{border:2px solid #b91c1c}#err{color:#b91c1c;font-weight:600}
+#elinks a{flex:1;text-align:center;padding:12px;border:1px solid var(--line);border-radius:6px;color:var(--act);font-weight:600;text-decoration:none}
+.leaflet-control-layers input{display:inline-block;width:16px;height:16px;min-height:0;margin:0 6px 0 0;padding:0;vertical-align:middle}.leaflet-control-layers label{font-size:13px;padding:4px 0}
 </style>
 </head>
 <body>
 <header><small>BOREHOLE FIELD BOOK</small><h1 id="title">Boreholes</h1></header>
 <main>
-<div data-view="Boreholes"><div id="home"><section><h2>Project</h2><label>Project name (required)<input required id="pname" placeholder="Soil investigation for proposed building"></label><label>Location (required)<input required id="ploc" placeholder="Community or street, town"></label><label>Company name (required)<input id="pco" required></label><label>Client (required)<input id="pclient" required></label><label>Logged by (required)<input id="pby" required></label><label>Drilling method (required)<input required id="pmethod" placeholder="Light percussion"></label></section><p id="msg" role="status"></p><button class="wide" id="add">Add borehole</button><div id="list"></div><p><button class="alt wide" id="demo">Load sample data</button></p><p>Entries stay in this browser only.</p></div>
+<div data-view="Boreholes"><div id="home"><section><h2>Project</h2><label>Current project<select id="proj"></select></label><p class="row"><button type="button" id="pnew">New project</button><button type="button" class="alt" id="pdel">Delete this project</button></p><label>Project name (required)<input required id="pname" placeholder="Soil investigation for proposed building"></label><label>Location (required)<input required id="ploc" placeholder="Community or street, town"></label><label>Company name (required)<input id="pco" required></label><label>Client (required)<input id="pclient" required></label><label>Logged by (required)<input id="pby" required></label><label>Drilling method (required)<input required id="pmethod" placeholder="Light percussion"></label></section><p id="msg" role="status"></p><button class="wide" id="add">Add borehole</button><div id="list"></div><p><button class="alt wide" id="demo">Load sample data</button></p><p>Entries stay in this browser only.</p></div>
 <section id="form" hidden><h2>Borehole details</h2><div class="row"><label>Borehole ID<input id="id" placeholder="BH-01"></label><label>Date<input id="date" type="date"></label><label>Coordinate type<select id="crs"><option value="ll">Latitude, longitude</option><option value="32">UTM 32N (WGS84)</option><option value="31">UTM 31N (WGS84)</option></select></label><label>Latitude or northing<input id="y"></label><label>Longitude or easting<input id="x"></label></div><label>Or paste latitude, longitude<input id="paste" placeholder="4.791706, 6.976115 or degrees, minutes, seconds"></label><p><button type="button" class="alt wide" id="gps">Use my GPS location</button></p><div class="row"><label>Ground elevation (m)<input id="el" inputmode="decimal" value="0"></label><label>Water table (m)<input id="wt" inputmode="decimal"></label><label>Interval (m)<input id="int" inputmode="decimal" value="0.75"></label><label>Depth drilled (m)<input id="depth" inputmode="decimal"></label></div><h2 style="margin-top:16px">Add a soil layer</h2><label id="topw">First interval: was topsoil taken?<select id="top"><option value="yes">Yes</option><option value="no">No</option></select></label><div class="row"><label id="udw">Sample type<select id="ud"><option value="">Disturbed</option><option value="ud">Undisturbed (UD)</option></select></label><label>SPT N-value (optional)<input id="spt" inputmode="numeric"></label><label id="majorw">1. Soil type<select id="major"></select></label><label id="majorxw" hidden>Type the soil<input id="majorx" placeholder="Shale"></label><label id="variantw">2. Variant<select id="variant"></select></label><label id="variantxw" hidden>Type the variant<input id="variantx"></label><label id="consw">Consistency<select id="cons"></select></label><label id="grainw">Grain size<select id="grain"></select></label></div><p>3. Anything in the soil?</p><div class="row" id="incl"></div><label>Something else in it<input id="inclx" placeholder="Brick pieces"></label><p>4. Colour (tap one, or leave it automatic)</p><div class="row" id="swatches"></div><label>Or type a colour name or code<input id="colx" placeholder="maroon or #800000" autocapitalize="off"></label><p id="preview"></p><p><button type="button" class="wide" id="addlayer">Add this layer</button></p><label>Profile from the top<textarea id="soil" rows="8"></textarea></label><h2 style="margin-top:14px">Layer colours</h2><p>Pick a new colour for any layer.</p><div class="row" id="cols"></div><p class="row"><button id="save">Save borehole</button><button type="button" class="alt" id="back">Back to list</button></p><p id="err" role="alert"></p></section></div>
 <div data-view="Log" hidden><section><h2>Engineering log sheet</h2><label>Borehole<select id="rsbh"></select></label><p><button type="button" class="wide" id="dlrs" data-dl hidden>Download this borehole (PDF)</button></p><p class="dlmsg" role="status"></p><p><button type="button" class="alt wide" id="dlrsall" data-dl hidden>Download all boreholes (PDF)</button></p><p class="dlmsg" role="status"></p><div class="scroll" id="rs"></div></section><section><h2>Borehole logs</h2><p><button type="button" class="wide" id="dllog" data-dl hidden>Download logs (PNG)</button></p><p class="dlmsg" role="status"></p><div class="scroll" id="logs"></div></section></div>
 <div data-view="Map" hidden><section><h2>Location map</h2>
 <label>Optional: add a community layer (GeoJSON or zipped shapefile)<input type="file" id="files" multiple accept=".geojson,.json,.zip"></label>
 <div class="row"><label>State<select id="state"></select></label><label>Local government area<select id="lga"></select></label></div><p id="mapmsg"></p><p><button type="button" class="wide" id="dlmap" data-dl hidden>Download map (PNG)</button></p><p class="dlmsg" role="status"></p><div class="scroll"><svg id="map" viewBox="0 0 1000 710" style="min-width:760px;background:#fff;fill:#000;font-family:'Times New Roman',Tinos,serif"></svg></div></section></div>
-<div data-view="Satellite" hidden><section><h2>Satellite site view</h2><p>Open the pin file in the Google Earth app to see your boreholes on Google's imagery.</p><p><button type="button" class="wide" id="dlkml" data-dl hidden>Download Google Earth pins</button></p><p class="dlmsg" role="status"></p><p><button type="button" class="alt wide" id="satgo">Show satellite picture</button></p><p id="satmsg" role="status"></p><div class="scroll"><canvas id="sat" width="1200" height="750" style="width:100%;min-width:640px" hidden></canvas></div><p><button type="button" class="wide" id="dlsat" data-dl hidden>Download satellite picture (PNG)</button></p><p class="dlmsg" role="status"></p></section></div>
+<div data-view="Satellite" hidden><section><h2>Explore around a borehole</h2><label>Borehole<select id="ebh"></select></label><p class="row" id="elinks"></p><p>Street View only works where Google has taken street photos. Many sites have none, so use the interactive map there.</p><p><button type="button" class="wide" id="eopen">Open interactive map</button></p><p id="emsg" role="status"></p><div id="emap" hidden style="height:460px;position:relative;z-index:0"></div><p><button type="button" class="alt wide" id="enear">List named places nearby</button></p><div id="near" role="status"></div></section><section><h2>Satellite site view</h2><p>Open the pin file in the Google Earth app to see your boreholes on Google's imagery.</p><p><button type="button" class="wide" id="dlkml" data-dl hidden>Download Google Earth pins</button></p><p class="dlmsg" role="status"></p><p><button type="button" class="alt wide" id="satgo">Show satellite picture</button></p><p id="satmsg" role="status"></p><div class="scroll"><canvas id="sat" width="1200" height="750" style="width:100%;min-width:640px" hidden></canvas></div><p><button type="button" class="wide" id="dlsat" data-dl hidden>Download satellite picture (PNG)</button></p><p class="dlmsg" role="status"></p></section></div>
 <div data-view="3D Model" hidden><section><h2>3D ground model</h2><p>Columns are drilled data. The panels between them are estimates, joining boreholes in ID order. Drag to rotate, pinch or scroll to zoom.</p>
 <p class="row"><button class="alt" data-cam="persp">3D view</button><button class="alt" data-cam="top">Top</button><button class="alt" data-cam="front">Front</button><button class="alt" data-cam="side">Side</button></p>
 <div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fence" checked style="width:auto">Show soil panels</label><label>Depth stretch<input type="range" id="vx" min="0.3" max="1.6" step="0.1" value="0.8"></label></div>
@@ -61,25 +64,64 @@ for(const k in PJ)if(PJ[k]==null||PJ[k]=='undefined')PJ[k]='';
 const NEED=[['pname','name','Project name'],['ploc','loc','Location'],['pco','company','Company name'],['pclient','client','Client'],['pby','by','Logged by'],['pmethod','method','Drilling method']];
 function missing(){const m=NEED.filter(n=>!(PJ[n[1]]||'').trim());return m.length?'Fill in these under Project first: '+m.map(n=>n[2]).join(', ')+'.':''}
 for(const h of holes){const m=h.id.match(/^SAMPLE[ -](\d+)$/);if(m&&!holes.some(o=>o.id=='BH'+m[1])){h.id='BH'+m[1];h.sample=true}}
-function coord(v){const t=String(v).trim().toUpperCase(),n=t.match(/\d+(\.\d+)?/g);if(!n||n.length>3)return NaN;const[d,m=0,q=0]=n.map(Number);if(n.length>1&&(m>=60||q>=60))return NaN;return(/^-|[SW]/.test(t)?-1:1)*(d+m/60+q/3600)}
+function coord(v){const t=String(v).trim().toUpperCase().replace(/^[,;\s]+|[,;\s]+$/g,'');
+if(!/^[NE]?\s*\d+(\.\d+)?\s*°?\s*(\d+(\.\d+)?\s*['′’]?\s*)?(\d+(\.\d+)?\s*(["″”]|'')?\s*)?[NE]?$/.test(t))return NaN;
+const n=t.match(/\d+(\.\d+)?/g).map(Number),[d,m=0,q=0]=n;return n.length>1&&(m>=60||q>=60)?NaN:d+m/60+q/3600}
+const isNum=v=>/^(\d+(\.\d*)?|\.\d+)$/.test(v.trim());
+function checks(){const v=k=>String($(k).value).trim(),ll=$('crs').value=='ll',out={};
+const rule=(k,bad,msg)=>{if(bad&&!out[k])out[k]=msg},yv=coord(v('y')),xv=coord(v('x'));
+rule('y',v('y')&&(isNaN(yv)||/E/i.test(v('y'))),ll?'Latitude must be a number with no letters (except N) and no minus sign.':'Northing must be a positive number.');
+rule('x',v('x')&&(isNaN(xv)||/N/i.test(v('x'))),ll?'Longitude must be a number with no letters (except E) and no minus sign.':'Easting must be a positive number.');
+rule('y',ll&&v('y')&&(yv<3||yv>14),'Latitude must be between 3 and 14 for Nigeria.');
+rule('x',ll&&v('x')&&(xv<2.6||xv>14.7),'Longitude must be between 2.6 and 14.7 for Nigeria.');
+rule('el',v('el')&&!/^-?\d+(\.\d+)?$/.test(v('el')),'Ground elevation must be a number.');
+rule('int',!isNum(v('int'))||!(+v('int')>0),'Interval must be a number greater than zero.');
+rule('depth',v('depth')&&(!isNum(v('depth'))||!(+v('depth')>0)),'Depth drilled must be a number greater than zero.');
+const lines=v('soil').split('\n').map(l=>l.trim()).filter(Boolean),onlyTop=lines.length&&lines.every(l=>/top\s?soil/i.test(l));
+rule('depth',v('depth')&&+v('depth')<+v('int')&&!onlyTop,'Depth drilled cannot be less than the interval unless the hole is topsoil only.');
+rule('wt',v('wt')&&!isNum(v('wt')),'Water table must be zero or a positive number, or left empty.');
+rule('spt',v('spt')&&!/^\d+$/.test(v('spt')),'SPT N-value must be a whole number, zero or more.');
+rule('soil',lines.some(l=>/^-/.test(l)),'Depths in the soil profile cannot be negative.');
+return out}
+const CHECKED=['y','x','el','int','depth','wt','spt','soil'];
+function validate(){const bad=checks();for(const k of CHECKED){$(k).setAttribute('aria-invalid',bad[k]?'true':'false')}return bad}
 function pair(v){const t=v.trim().toUpperCase();let a;
 if(/[NS]/.test(t)&&/[EW]/.test(t))a=/^[NS]/.test(t)?t.split(/(?=[EW])/):t.match(/^(.*?[NS])(.*)$/)?.slice(1);
 else if((t.match(/°/g)||[]).length==2){const i=t.lastIndexOf('°'),j=t.slice(0,i).search(/-?\d+\s*$/);a=[t.slice(0,j),t.slice(j)]}
 else a=t.split(/\s*[,;]\s*|\s+/).filter(Boolean);
 if(!a||a.length!=2)return null;const r=a.map(coord);return r.some(isNaN)?null:r}
 const noUD=d=>d.replace(/\s*\bN\s*=\s*\d+/gi,'').replace(/\s*\(?\bUD\b\)?/gi,'').trim();
+const BLANK={name:'',loc:'',company:'',client:'',by:'',method:''};
+let STORE={cur:0,list:[]};try{const x=JSON.parse(localStorage.getItem('projects'));if(x&&Array.isArray(x.list)&&x.list[x.cur])STORE=x}catch(e){}
+function keepProject(){STORE.list[STORE.cur]={PJ,holes};try{localStorage.setItem('projects',JSON.stringify(STORE));localStorage.setItem('project',JSON.stringify(PJ))}catch(e){say('This browser could not save. Export your data now.')}
+$('proj').innerHTML=STORE.list.map((q,i)=>'<option value="'+i+'">'+esc(q.PJ.name||'Project '+(i+1))+' ('+q.holes.length+' BH)</option>').join('');$('proj').value=String(STORE.cur);$('pdel').textContent='Delete this project'}
+function offMap(){if(!PJ.state)return[];return holes.filter(h=>{const l=lgaOf(h);return!l||l[1]!=PJ.state||(PJ.lga&&l[0]!=PJ.lga)})}
+function askMap(btn,out,off){const st=PJ.state=='Fct'?'FCT (Abuja)':PJ.state+' State',where=PJ.lga?PJ.lga+' LGA, '+st:st,actual=[...new Set(off.map(h=>{const l=lgaOf(h);return l?l[0]+' LGA, '+l[1]:'outside the boundary data'}))].join('; ');
+out.textContent='The map is set to '+where+', which does not contain '+(off.length==holes.length?'any of your boreholes':off.map(h=>h.id).join(', '))+' ('+actual+'). ';
+const add=(text,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.style.margin='6px 6px 0 0';b.onclick=fn;out.append(b)},go2=()=>{out.textContent='';btn.dataset.ok='1';btn.click();btn.dataset.ok=''};
+add('Fix the map and export','',()=>{PJ.state='';PJ.lga='';$('state').value='';$('state').onchange();go2()});
+if(off.length<holes.length)add('Export anyway','alt',go2);
+add('Cancel','alt',()=>out.textContent='')}
 function layersOf(text,int,depth){let top=0,out=[];for(let l of text.split('\n').map(s=>s.trim()).filter(Boolean)){const m=l.match(/^(\d*\.?\d+)\s*m?\s*[-–]\s*(\d*\.?\d+)\s*(?:m\b)?\s*:?\s*(.*)$/);let a=top,b=top+int,d=l;if(m){a=+m[1];b=+m[2];d=m[3]}if(b<=a||a<top-.001)throw'Check the depths on the line: '+l;if(a>top+.001)out.push({a:top,b:a,d:top?'not described':'not sampled'});out.push({a,b,d:noUD(d)||'not described',ud:/\bUD\b/i.test(d),n:d.match(/\bN\s*=\s*(\d+)/i)?.[1]});top=b}
 if(depth){if(top>depth+int)throw'The soil lines go deeper than the depth drilled.';out=out.filter(o=>o.a<depth);out.forEach(o=>o.b=Math.min(o.b,depth));if(out.length&&out.at(-1).b<depth)out.push({a:out.at(-1).b,b:depth,d:'not described'})}return out}
-$('save').onclick=()=>{try{if(missing())throw missing()+' Tap Back to list to add them.';const id=$('id').value.trim(),crs=$('crs').value;let x=coord($('x').value),y=coord($('y').value);const int=parseFloat($('int').value),d=parseFloat($('depth').value)||0;
+$('save').onclick=()=>{try{const bad=Object.values(validate());if(bad.length)throw bad.join(' ');if(missing())throw missing()+' Tap Back to list to add them.';const id=$('id').value.trim(),crs=$('crs').value;let x=coord($('x').value),y=coord($('y').value);const int=parseFloat($('int').value),d=parseFloat($('depth').value)||0;
 if(!id||isNaN(x)||isNaN(y))throw'Enter a borehole ID and both coordinates.';if(!(int>0))throw'Enter an interval above zero.';
 let lon=x,lat=y;if(crs!='ll')[lon,lat]=proj4('+proj=utm +zone='+crs+' +datum=WGS84','WGS84',[x,y]);
 if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180))throw'Those coordinates do not match the coordinate type.';
 const L=layersOf($('soil').value,int,d);if(!L.length)throw'Add at least one soil line.';
+if(L.at(-1).b<int&&!L.every(l=>/top\s?soil/i.test(l.d)))throw'Depth drilled cannot be less than the interval unless the hole is topsoil only.';
 const h={id,date:$('date').value,lat,lon,x,y,crs,el:parseFloat($('el').value)||0,int,depth:L.at(-1).b,wt:$('wt').value,soil:$('soil').value,L};
 const i=holes.findIndex(o=>o.id==id);i<0?holes.push(h):holes[i]=h;draw();showForm(false);say(id+' saved.')}catch(e){say(String(e))}};
 const say=t=>{$('msg').textContent=t;$('err').textContent=t};
 const showForm=on=>{$('form').hidden=!on;$('home').hidden=on;window.scrollTo&&window.scrollTo(0,0)};
-$('gps').onclick=()=>{if(!navigator.geolocation)return say('GPS is not available here. Type the coordinates.');navigator.geolocation.getCurrentPosition(p=>{$('crs').value='ll';$('y').value=p.coords.latitude.toFixed(6);$('x').value=p.coords.longitude.toFixed(6);say('Location filled, accurate to about '+Math.round(p.coords.accuracy)+' m.')},()=>say(window.claude?'This page is not allowed to read your location. Copy the coordinates from Google Maps and paste them above.':'Location is off or blocked. Turn it on and allow it for this site, or paste the coordinates.'))};
+$('gps').onclick=()=>{if(!navigator.geolocation)return say('GPS is not available here. Type the coordinates.');let best=null,done=false,watch;const btn=$('gps');btn.disabled=true;say('Getting your location. Stand in the open and wait…');
+const finish=err=>{if(done)return;done=true;navigator.geolocation.clearWatch(watch);clearTimeout(timer);btn.disabled=false;
+if(!best)return say(window.claude?'This page is not allowed to read your location. Copy the coordinates from Google Maps and paste them above.':'No location received. Turn location on, allow it for this site, or paste the coordinates.');
+const{latitude:lat,longitude:lon,accuracy:acc}=best,near=Math.round(acc),spot={lat,lon},l=lgaOf(spot),w=wardOf(spot),where=l?(w?w[0]+' ward, ':'')+l[0]+' LGA, '+l[1]:'outside the boundary data';
+if(acc>50)return say('Not filled: the location is only accurate to about '+(near>=1000?(near/1000).toFixed(1)+' km':near+' m')+' (it points to '+where+'). Use a phone outdoors with GPS on, or paste the coordinates from Google Maps.');
+$('crs').value='ll';$('y').value=lat.toFixed(6);$('x').value=lon.toFixed(6);say('Location filled: '+where+', accurate to about '+near+' m. Check this is where you are.')};
+const timer=setTimeout(finish,30000);
+watch=navigator.geolocation.watchPosition(p=>{if(!best||p.coords.accuracy<best.accuracy)best=p.coords;if(best.accuracy<=10)finish();else say('Improving location, now about '+Math.round(best.accuracy)+' m…')},e=>{if(e.code==1)finish()},{enableHighAccuracy:true,maximumAge:0,timeout:30000})};
 $('paste').onchange=e=>{const r=pair(e.target.value);if(!r)return say('Paste latitude then longitude, such as 4.791706, 6.976115.');$('crs').value='ll';$('y').value=r[0].toFixed(6);$('x').value=r[1].toFixed(6);say('Coordinates filled.')};
 $('demo').onclick=()=>{if(holes.some(h=>!h.sample))return say('Sample data only loads when you have no boreholes of your own.');const C='silty clay',S='sandy silty clay',Z='clayey silty sand',N='sand';
 const D=[[[1,C],[5,S],[6,Z],[30,N]],[[2,C],[3,S],[5,C],[6,S],[30,N]],[[2,C],[3,S],[6,C],[10,S],[30,N]],[[1,C],[2,S],[3,C],[6,S],[30,N]],[[2,N],[7,S],[13,Z],[30,N]],[[2,N],[3,S],[4,C],[6,S],[12,Z],[30,N]]];
@@ -107,7 +149,7 @@ return`<rect x="${x-8}" y="${y-18}" width="${w+40}" height="40" fill="#fff" opac
 const north=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="27" fill="#fff" opacity=".9"/><path d="M0-20L9 14L0 7Z" fill="#000"/><path d="M0-20L-9 14L0 7Z" fill="#fff" stroke="#000"/><text y="-30" text-anchor="middle" font-size="16" font-weight="bold">N</text></g>`;
 const mark=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#d7261e" stroke="#000"/><circle cx="${x}" cy="${y}" r="1.5" fill="#fff"/>`;
 function map(){const sel=ADM.l.find(l=>l[1]==PJ.state&&l[0]==PJ.lga),shown=sel?holes.filter(h=>lgaOf(h)==sel):PJ.state?holes.filter(h=>lgaOf(h)?.[1]==PJ.state):holes,out=holes.filter(h=>!shown.includes(h));
-const hit=sel?[sel]:[...new Set(shown.map(lgaOf).filter(Boolean))],here=new Set(shown.map(wardOf).filter(Boolean));
+const whole=!!PJ.state&&!sel,hit=sel?[sel]:whole?[]:[...new Set(shown.map(lgaOf).filter(Boolean))],here=new Set(shown.map(wardOf).filter(Boolean));
 const L=hit.length?hit:ADM.l.filter(l=>l[1]==(PJ.state||'Rivers')),W=hit.length?ADM.w.filter(w=>hit.some(l=>l[0]==w[1]&&l[1]==w[2])):[];
 const B=shown.map(h=>[h.lon,h.lat]),state=hit.length?hit[0][1]:PJ.state||'Rivers',names=hit.map(l=>l[0]).join(' and ');
 const V=view([...L.flatMap(l=>l[2].flat()),...B],45,100,620,540,.006),taken=[];
@@ -117,7 +159,7 @@ const title=hit.length?'BOREHOLE LOCATION MAP OF '+names.toUpperCase()+' LGA':'L
 let o='<defs><clipPath id="mc"><rect x="35" y="80" width="640" height="580"/></clipPath></defs>'+txt(500,38,esc(title),22,mid+' '+bold)+txt(500,60,esc([PJ.name,PJ.loc,state+' State, Nigeria'].filter(Boolean).join(' · ')),14,mid);
 o+='<rect x="35" y="80" width="640" height="580" fill="#e9eef0"/><g clip-path="url(#mc)">';
 for(const w of W)o+=`<path d="${V.path(w[3])}" fill="${here.has(w)?'#f6c667':'#fbf6e6'}" stroke="#777" stroke-width=".7"><title>${esc(w[0])} ward</title></path>`;
-for(const l of L)o+=`<path d="${V.path(l[2])}" fill="${hit.length?'none':'#fbf6e6'}" stroke="#000" stroke-width="${hit.length?2.2:1}"/>`;
+for(const l of L)o+=`<path d="${V.path(l[2])}" fill="${hit.length?'none':whole&&shown.some(h=>lgaOf(h)==l)?'#f6c667':'#fbf6e6'}" stroke="#000" stroke-width="${hit.length?2.2:1}"/>`;
 const items=(hit.length?[...W].sort((a,b)=>here.has(b)-here.has(a)).map(w=>[w[0],w[3]]):L.map(l=>[l[0],l[2]]));
 for(const[n,R]of items){const r=R.reduce((m,r)=>r.length>m.length?r:m),[a,b,c,d]=bounds(r),x=V.X((a+c)/2),hw=n.length*3;let y=V.Y((b+d)/2);if(shown.length){const[p,q,r2,t]=bounds(B);if(x+hw>V.X(p)-12&&x-hw<V.X(r2)+12&&y>V.Y(t)-22&&y<V.Y(q)+16)y=V.Y(q)+28}
 if(taken.some(t=>Math.abs(t[0]-x)<t[2]+hw&&Math.abs(t[1]-y)<13))continue;taken.push([x,y,hw]);o+=txt(x,y,esc(n),11,mid)}
@@ -134,10 +176,10 @@ if(shown.length){const Z=view(B,780,130,110,185,.001),P=shown.map(h=>({h,x:Z.X(h
 for(const p of P)o+=mark(p.x,p.y);o+=scaleBar(Z,705,335,100)}else o+=txt(835,230,'No boreholes saved yet',12,mid);
 o+=frame(690,102,290,250);
 // locator
-const S=ADM.l.filter(l=>l[1]==state),I=view(S.flatMap(l=>l[2].flat()),700,385,270,135,.01);
-o+=txt(835,376,'Location in '+esc(state)+' State',13,mid+' '+bold)+frame(690,382,290,142);
-for(const l of S)o+=`<path d="${I.path(l[2])}" fill="${hit.includes(l)?'#d7261e':'#fbf6e6'}" stroke="#555" stroke-width=".6"><title>${esc(l[0])}</title></path>`;
-const key=[[mark(712,0),'Borehole'],['<rect x="702" y="-7" width="20" height="13" fill="#f6c667" stroke="#777"/>','Ward with borehole'],['<rect x="702" y="-7" width="20" height="13" fill="#fbf6e6" stroke="#777"/>','Other ward / area'],['<path d="M702 0h20" stroke="#000" stroke-width="2.2"/>','LGA boundary'],['<path d="M702 0h20" stroke="#d7261e" stroke-width="1.5" stroke-dasharray="4 2"/>','Area enlarged in A']];
+const S=whole?ADM.l:ADM.l.filter(l=>l[1]==state),I=view(S.flatMap(l=>l[2].flat()),700,385,270,135,.01);
+o+=txt(835,376,whole?esc(state)+' State in Nigeria':'Location in '+esc(state)+' State',13,mid+' '+bold)+frame(690,382,290,142);
+for(const l of S)o+=`<path d="${I.path(l[2])}" fill="${(whole?l[1]==state:hit.includes(l))?'#d7261e':'#fbf6e6'}" stroke="${whole?'#999':'#555'}" stroke-width="${whole?.15:.6}"><title>${esc(l[0])}</title></path>`;
+const key=[[mark(712,0),'Borehole'],['<rect x="702" y="-7" width="20" height="13" fill="#f6c667" stroke="#777"/>',whole?'LGA with borehole':'Ward with borehole'],['<rect x="702" y="-7" width="20" height="13" fill="#fbf6e6" stroke="#777"/>','Other ward / area'],['<path d="M702 0h20" stroke="#000" stroke-width="2.2"/>','LGA boundary'],['<path d="M702 0h20" stroke="#d7261e" stroke-width="1.5" stroke-dasharray="4 2"/>','Area enlarged in A']];
 if(hasPt)key.push(['<rect x="709" y="-3" width="6" height="6"/>','Community']);
 o+=frame(690,534,290,126)+txt(835,551,'LEGEND',13,mid+' '+bold);key.forEach((k,i)=>{const col=i>2,y=570+(i%3)*26;o+=`<g transform="translate(${col?140:0} ${y})">${k[0]}${txt(728,4,k[1],11)}</g>`});
 o+=txt(35,700,'Coordinate system: WGS 84. Boundaries: supplied LGA and ward data (simplified). Date: '+new Date().toLocaleDateString('en-GB'),10);
@@ -188,7 +230,7 @@ const sw=(name,hex)=>{const b=document.createElement('button');b.type='button';b
 b.onclick=()=>{picked=hex?name:'';$('colx').value='';for(const o of $('swatches').children){o.style.borderWidth='1px';o.style.borderColor=''}b.style.borderWidth='3px';b.style.borderColor='#005c55';preview()};$('swatches').append(b)};
 sw('Automatic','');for(const[n,h]of Object.entries(COL))sw(n,h);
 $('major').onchange=soilType;for(const i of['ud','majorx','variant','variantx','cons','grain','inclx','colx'])$(i).oninput=()=>{$('variantxw').hidden=$('variant').value!='Others (type it)';preview()};soilType();
-$('addlayer').onclick=()=>{const q=line(),c=colourPick();if(!q)return say('Choose a soil type first.');if(c.bad)return say(BADCOL);
+$('addlayer').onclick=()=>{const bad=validate(),stop=bad.int||bad.spt;if(stop)return say(stop);const q=line(),c=colourPick();if(!q)return say('Choose a soil type first.');if(c.bad)return say(BADCOL);
 if(c.hex&&!c.word){const k=noUD(q).toLowerCase();MY[k]={n:noUD(q),c:c.hex,p:sty(q)[2]};keep()}
 const t=$('soil'),n=parseFloat($('int').value)||.75,first=!t.value.trim(),row=first&&$('top').value=='no'?n+'-'+(2*n)+' '+q:q;t.value=(first?'':t.value.trim()+'\n')+row;let d=0;try{d=layersOf(t.value,n,0).at(-1).b}catch(e){}if(d>(parseFloat($('depth').value)||0))$('depth').value=+d.toFixed(2);say(sty(q)[0]+($('ud').value?' (UD)':'')+' added.');$('ud').value='';$('spt').value='';colours();preview()}}
 function firstAsk(){const n=parseFloat($('int').value)||.75;$('topw').hidden=!!$('soil').value.trim();const o=$('top').options;if(o){o[0].textContent='Yes, topsoil from 0 to '+n+' m';o[1].textContent='No, start logging at '+n+' m'}}
@@ -296,46 +338,68 @@ scene:{domain:{x:[0,1],y:[.08,1]},camera:CAM.persp,xaxis:{...ax('East (m)'),rang
 aspectmode:'manual',aspectratio:{x:1.3*Math.max(.45,wx/w),y:1.3*Math.max(.45,wy/w),z:+$('vx').value}}},{responsive:true,displaylogo:false,toImageButtonOptions:{scale:3,filename:'borehole_3d_model'}})}
 $('fence').onchange=model;$('vx').oninput=model;
 for(const b of document.querySelectorAll('[data-cam]'))b.onclick=()=>Plotly.relayout('model',{'scene.camera':CAM[b.dataset.cam]});
-function draw(){try{localStorage.setItem('bh',JSON.stringify(holes))}catch(e){}
+function draw(){keepProject();try{localStorage.setItem('bh',JSON.stringify(holes))}catch(e){}
 $('list').innerHTML='';holes.forEach(h=>{const row=document.createElement('div'),a=document.createElement('button'),b=document.createElement('button');row.className='card';a.className='open';b.className='alt';const w=wardOf(h);
 a.innerHTML='<b>'+esc(h.id)+'</b><span>'+esc([h.date,h.depth+' m',w&&w[0]].filter(Boolean).join(' · '))+'</span>';a.onclick=()=>edit(h);b.textContent='Delete';b.setAttribute('aria-label','Delete '+h.id);b.onclick=()=>{if(b.textContent=='Delete'){b.textContent='Confirm delete';return}holes=holes.filter(o=>o!==h);draw()};row.append(a,b);$('list').append(row)});
 if(!holes.length)$('list').innerHTML='<p>No boreholes yet. Add your first one, or load the sample data to look around.</p>';
 $('rep').value=(PJ.name?'Project: '+PJ.name+'\n':'')+(PJ.loc?'Location: '+PJ.loc+'\n':'')+(PJ.name||PJ.loc?'\n':'')+holes.map(h=>`${h.id}  ${h.date}\nLocation: ${h.lat.toFixed(6)}, ${h.lon.toFixed(6)}${place(h)?' ('+place(h)+')':''}\nDepth: ${h.depth} m, ground level ${h.el} m, water table ${h.wt||'not recorded'}${h.wt?' m':''}\n${h.L.map(l=>`  ${+l.a.toFixed(2)}-${+l.b.toFixed(2)} m: ${l.d}${l.ud?' (UD)':''}`).join('\n')}`).join('\n\n');
-map();logs();rs();colours();if(tab=='3D Model')model()}
+map();logs();rs();explore();colours();if(tab=='3D Model')model()}
 $('copy').onclick=()=>navigator.clipboard.writeText($('rep').value).then(()=>$('copy').textContent='Copied').catch(()=>{$('rep').select();$('copy').textContent='Selected, now copy it'});
 const ICON={Boreholes:'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5',Log:'M4 4h4v16H4zM10 4h4v16h-4zM16 4h4v16h-4z',Map:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14','3D Model':'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',Satellite:'M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c4 4 4 16 0 20M12 2c-4 4-4 16 0 20',Report:'M6 3h9l4 4v14H6zM9 12h7M9 16h7'};
 let tab='Boreholes';function go(t){tab=t;for(const v of document.querySelectorAll('[data-view]'))v.hidden=v.dataset.view!=t;for(const b of $('nav').children)b.dataset.t==t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-const l=[...new Set(holes.map(lgaOf).filter(Boolean))].map(l=>l[0]).join(', ');$('title').textContent=t=='Map'&&l?l+' LGA Map':t=='Log'?'Borehole Logs':t;if(t=='3D Model')model();window.scrollTo(0,0)}
+const l=[...new Set(holes.map(lgaOf).filter(Boolean))].map(l=>l[0]).join(', ');$('title').textContent=t=='Map'&&PJ.state?(PJ.lga?PJ.lga+' LGA Map':PJ.state+' State Map'):t=='Map'&&l?l+' LGA Map':t=='Log'?'Borehole Logs':t;if(t=='3D Model')model();window.scrollTo(0,0)}
 for(const t in ICON){const b=document.createElement('button');b.dataset.t=t;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+ICON[t]+'"/></svg>'+t;b.onclick=()=>go(t);$('nav').append(b)}
 $('add').onclick=()=>{const need=missing();if(need){say(need);$(NEED.find(n=>!PJ[n[1]].trim())[0]).focus();return}for(const k of['id','y','x','depth','wt','soil'])$(k).value='';$('el').value=0;$('date').valueAsDate=new Date();say('');let n=1;while(holes.some(h=>h.id=='BH'+n))n++;$('id').value='BH'+n;$('top').value='yes';colours();showForm(true)};
 $('back').onclick=()=>showForm(false);
-$('rsbh').onchange=rs;$('soil').onchange=colours;$('int').onchange=colours;setup();
+$('rsbh').onchange=rs;$('soil').onchange=colours;
+for(const k of CHECKED)$(k).addEventListener?.('change',()=>{const bad=validate();say(bad[k]||'')});$('int').onchange=colours;setup();
 $('top').onchange=()=>{$('major').value=$('top').value=='yes'?'Topsoil':'';soilType()};
 $('share').onclick=()=>navigator.share?navigator.share({text:$('rep').value}).catch(()=>{}):$('copy').click();
 for(const[i,k]of[['pname','name'],['ploc','loc'],['pco','company'],['pclient','client'],['pby','by'],['pmethod','method']]){$(i).value=PJ[k];$(i).onchange=()=>{PJ[k]=$(i).value.trim();try{localStorage.setItem('project',JSON.stringify(PJ))}catch(e){}draw()}}
 const opt=(el,list,first,val)=>{$(el).innerHTML='<option value="">'+first+'</option>'+list.map(n=>'<option>'+esc(n)+'</option>').join('');$(el).value=val||''};
 const lgas=()=>opt('lga',ADM.l.filter(l=>l[1]==PJ.state).map(l=>l[0]).sort(),PJ.state?'All local governments':'Choose a state first',PJ.lga);
 opt('state',[...new Set(ADM.l.map(l=>l[1]))].sort(),'Automatic from boreholes',PJ.state);lgas();
-const choose=()=>{try{localStorage.setItem('project',JSON.stringify(PJ))}catch(e){}if(holes.length&&holes.every(h=>h.sample))$('demo').onclick();else draw()};
+const choose=()=>{try{localStorage.setItem('project',JSON.stringify(PJ))}catch(e){}if(holes.length&&holes.every(h=>h.sample))$('demo').onclick();else draw();go(tab)};
 $('state').onchange=()=>{PJ.state=$('state').value;PJ.lga='';lgas();choose()};$('lga').onchange=()=>{PJ.lga=$('lga').value;choose()};
+function openProject(i){STORE.cur=i;const q=STORE.list[i];PJ={...BLANK,...q.PJ};holes=q.holes;
+for(const[el,k]of[['pname','name'],['ploc','loc'],['pco','company'],['pclient','client'],['pby','by'],['pmethod','method']])$(el).value=PJ[k];
+$('state').value=PJ.state||'';lgas();showForm(false);$('near').textContent='';$('emap').hidden=true;$('sat').hidden=true;$('dlsat').dataset.ready='';say('');draw();go(tab)}
+$('proj').onchange=()=>{const i=+$('proj').value;keepProject();openProject(i)};
+$('pnew').onclick=()=>{keepProject();STORE.list.push({PJ:{...BLANK,company:PJ.company,by:PJ.by,method:PJ.method},holes:[]});openProject(STORE.list.length-1);say('New project started. Fill in its details below.')};
+$('pdel').onclick=()=>{if($('pdel').textContent!='Tap again to delete'){$('pdel').textContent='Tap again to delete';return}
+STORE.list.splice(STORE.cur,1);if(!STORE.list.length)STORE.list.push({PJ:{...BLANK},holes:[]});openProject(Math.min(STORE.cur,STORE.list.length-1))};
 $('date').valueAsDate=new Date();draw();go('Boreholes');
 async function buildBook(pics){const wb=new ExcelJS.Workbook();wb.creator='Borehole Field Book';
-const TEAL='FF005C55',thin={style:'thin',color:{argb:'FFB6C2CC'}},box={top:thin,left:thin,bottom:thin,right:thin},fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}});
-const H=[...holes].sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})),total=+H.reduce((t,h)=>t+h.depth,0).toFixed(2),title=(PJ.name||'Borehole Investigation').toUpperCase();
-const sheet=(name,widths,sub)=>{const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0},headerFooter:{oddFooter:'&L'+name+'&RPage &P of &N'},views:[{showGridLines:false}]});
-widths.forEach((w,i)=>ws.getColumn(i+1).width=w);[[title,16,TEAL],[sub,12,'FF0F172A']].forEach(([t,size,c],i)=>{ws.mergeCells(i+1,1,i+1,widths.length);const x=ws.getCell(i+1,1);x.value=t;x.font={bold:true,size,color:{argb:c}};x.alignment={horizontal:'center',vertical:'middle',wrapText:true};ws.getRow(i+1).height=i?20:34});return ws};
-const table=(ws,at,head,rows)=>{[head,...rows].forEach((r,i)=>{const row=ws.getRow(at+i);r.forEach((v,j)=>{const c=row.getCell(j+1);c.value=v;c.border=box;c.alignment={vertical:'middle',horizontal:'center',wrapText:true};
-if(!i){c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill=fill(TEAL);c.alignment.horizontal='center'}else if(i%2==0)c.fill=fill('FFF1F5F9')})})};
-const s=sheet('Summary',[14,13,13,13,12,11,12,20,20,14],'Borehole Investigation Summary');
+const thin={style:'thin',color:{argb:'FF000000'}},box={top:thin,left:thin,bottom:thin,right:thin},fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}),FONT='Times New Roman';
+const H=[...holes].sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})),title=(PJ.name||'Borehole Investigation').toUpperCase();
+const r2=v=>+v.toFixed(2),sum=a=>a.reduce((t,v)=>t+v,0),stat=(a,unit)=>a.length?'Min '+r2(Math.min(...a))+unit+', max '+r2(Math.max(...a))+unit+', average '+r2(sum(a)/a.length)+unit:'Not recorded';
+const put=(c,v,o={})=>{c.value=v;c.border=box;c.font={name:FONT,size:11,bold:!!o.bold,color:{argb:o.color||'FF000000'}};c.alignment={horizontal:o.h||'center',vertical:o.v||'middle',wrapText:true,textRotation:o.rot||0};if(o.fill)c.fill=fill(o.fill)};
+const band=(ws,row,n,text,color,size)=>{ws.mergeCells(row,1,row,n);put(ws.getCell(row,1),text,{bold:true,fill:color});ws.getCell(row,1).font={name:FONT,bold:true,size};ws.getRow(row).height=size+8};
+const sheet=(name,widths,land=true)=>{const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:land?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.5,bottom:.5,header:.2,footer:.2}},headerFooter:{oddFooter:'&LPage &P of &N'},views:[{showGridLines:false}]});widths.forEach((w,i)=>ws.getColumn(i+1).width=w);return ws};
+// one record per drilled interval
+const samples=h=>{const out=[];for(const l of h.L){if(sty(l.d)[0]=='Not sampled')continue;const step=h.int||.75;for(let a=l.a;a<l.b-.001;a+=step){const b=Math.min(a+step,l.b),last=b>=l.b-.001;out.push({depth:r2(b),c:sty(l.d)[1],ud:l.ud,n:last&&l.n!=null?+l.n:null,d:l.d=='not described'?(l.ud?'UD Sample':'Not described'):l.d})}}return out};
+const all=H.map(h=>({h,s:samples(h)})),every=all.flatMap(x=>x.s),Ns=every.filter(x=>x.n!=null).map(x=>x.n);
+// summary
+const S=sheet('Summary',[16,13,13,13,13,12,14,13,13,13,14,18]);band(S,1,12,title,'FFD6E3BC',14);band(S,2,12,'BOREHOLE INVESTIGATION SUMMARY','FFFFFF99',12);
+let r=4;const head=t=>{band(S,r,12,t,'FFCCFFFF',11);r++};
+const pair=(k,v)=>{S.mergeCells(r,1,r,3);S.mergeCells(r,4,r,12);put(S.getCell(r,1),k,{bold:true,h:'left'});put(S.getCell(r,4),v,{h:'left'});r++};
 const uniq=f=>[...new Set(H.map(f).filter(Boolean))].join(', ')||'Not determined';
-[['Project name',PJ.name||'Not entered'],['Location',PJ.loc||'Not entered'],['State',uniq(h=>lgaOf(h)?.[1])],['Local government area',uniq(h=>lgaOf(h)?.[0])],['Number of boreholes',H.length],['Total depth drilled (m)',total],['Date of export',new Date().toLocaleDateString('en-GB')]].forEach(([k,v],i)=>{const r=4+i;s.mergeCells(r,1,r,2);s.mergeCells(r,3,r,10);const a=s.getCell(r,1),b=s.getCell(r,3);a.value=k;b.value=v;a.font={bold:true};a.fill=fill('FFCCFBF1');a.border=b.border=box;b.alignment={horizontal:'left',wrapText:true}});
-table(s,12,['Borehole','Date drilled','Latitude','Longitude','Ground level (m)','Depth (m)','Water table (m)','Ward','LGA','State'],H.map(h=>[h.id,h.date||'-',+h.lat.toFixed(6),+h.lon.toFixed(6),h.el,h.depth,h.wt===''?'-':+h.wt,wardOf(h)?.[0]||'-',lgaOf(h)?.[0]||'-',lgaOf(h)?.[1]||'-']));
-const l=sheet('Lithology',[12,11,11,14,44,30,10,14],'Borehole Lithology Log'),rows=[],cols=[];
-for(const h of H)for(const x of h.L){const t=sty(x.d),r=5+rows.length;rows.push([h.id,x.a,x.b,{formula:'C'+r+'-B'+r,result:+(x.b-x.a).toFixed(2)},x.d,t[0],'',x.ud?'UD':'Disturbed']);cols.push(t[1])}
-table(l,4,['Borehole','From (m)','To (m)','Thickness (m)','Description as logged','Soil type','Colour','Sample type'],rows);cols.forEach((c,i)=>l.getCell(5+i,7).fill=fill('FF'+c.slice(1).toUpperCase()));
-l.views=[{state:'frozen',ySplit:4,showGridLines:false}];l.pageSetup.printTitlesRow='4:4';
-for(const[name,p]of pics){const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1},views:[{showGridLines:false}]}),w=Math.min(1000,p.w);
-ws.addImage(wb.addImage({base64:p.url,extension:'png'}),{tl:{col:0,row:0},ext:{width:w,height:w*p.h/p.w}})}
+head('PROJECT INFORMATION');[['Project name',PJ.name],['Location',PJ.loc],['Client',PJ.client],['Company',PJ.company],['Logged by',PJ.by],['Drilling method',PJ.method],['State',uniq(h=>lgaOf(h)?.[1])],['Local government area',uniq(h=>lgaOf(h)?.[0])],['Ward',uniq(h=>wardOf(h)?.[0])],['Date of export',new Date().toLocaleDateString('en-GB')]].forEach(([k,v])=>pair(k,v||'Not entered'));
+r++;head('INVESTIGATION STATISTICS');[['Number of boreholes',H.length],['Total depth drilled (m)',r2(sum(H.map(h=>h.depth)))],['Borehole depth',stat(H.map(h=>h.depth),' m')],['Total samples',every.length],['Disturbed samples',every.filter(x=>!x.ud).length],['Undisturbed (UD) samples',every.filter(x=>x.ud).length],['SPT N-values recorded',Ns.length],['SPT N-value',stat(Ns,'')],['Water table depth',stat(H.filter(h=>h.wt!==''&&h.wt!=null).map(h=>+h.wt),' m')]].forEach(([k,v])=>pair(k,v));
+const table=(heads,rows)=>{[heads,...rows].forEach((row,i)=>{row.forEach((v,j)=>put(S.getCell(r,j+1),v,i?{}:{bold:true,fill:'FFCCFFFF'}));if(!i)S.getRow(r).height=32;r++})};
+r++;head('BOREHOLE DETAILS');table(['Borehole','Date drilled','Latitude','Longitude','Ground level (m)','Depth (m)','Water table (m)','Samples','UD samples','SPT tests','Maximum N-value','Ward'],all.map(({h,s})=>{const n=s.filter(x=>x.n!=null).map(x=>x.n);return[h.id,h.date||'-',+h.lat.toFixed(6),+h.lon.toFixed(6),h.el,h.depth,h.wt===''?'-':+h.wt,s.length,s.filter(x=>x.ud).length,n.length,n.length?Math.max(...n):'-',wardOf(h)?.[0]||'-']}));
+r++;head('SOIL THICKNESS BY TYPE');const soils=new Map();for(const h of H)for(const l of h.L){const n=sty(l.d)[0],e=soils.get(n)||{t:0,holes:new Set()};e.t+=l.b-l.a;e.holes.add(h.id);soils.set(n,e)}
+const total=sum([...soils.values()].map(e=>e.t));
+[['Soil type','Total thickness (m)','Share of drilling (%)','Found in'],...[...soils].sort((a,b)=>b[1].t-a[1].t).map(([n,e])=>[n,r2(e.t),+(100*e.t/total).toFixed(1),[...e.holes].join(', ')])].forEach((row,i)=>{[[1,3],[4,5],[6,7],[8,12]].forEach(([a,b],j)=>{S.mergeCells(r,a,r,b);put(S.getCell(r,a),row[j],i?{}:{bold:true,fill:'FFCCFFFF'})});if(row[0].length>36)S.getRow(r).height=30;r++});
+// one sheet per borehole
+const used=new Set(['summary','log figure','location map']);
+for(const{h,s}of all){const base=h.id.replace(/[\\\/?*\[\]:]/g,' ').replace(/^'+|'+$/g,'').slice(0,28)||'BH';let name=base,k=2;while(used.has(name.toLowerCase()))name=base+' '+k++;used.add(name.toLowerCase());
+const cols=['Sample No.','Sample Type','Drillers Depth ('+(h.int||.75)+'m)','No. of Blows','Description','Colour','Remarks'],ws=sheet(name,[8,9,11,10,56,10,22],false);
+band(ws,1,cols.length,title,'FFD6E3BC',14);band(ws,2,cols.length,h.id,'FFFFFF99',12);
+cols.forEach((c,i)=>put(ws.getCell(3,i+1),c,i==cols.length-1?{bold:true,color:'FFFF0000',v:'bottom',h:'right'}:{bold:true,fill:'FFCCFFFF',rot:90,v:'bottom'}));ws.getRow(3).height=175;
+s.forEach((x,i)=>{const row=[i+1,x.ud?'UD':'D',x.depth,x.n??'',x.d,'',''];row.forEach((v,j)=>put(ws.getCell(4+i,j+1),v));ws.getCell(4+i,6).fill=fill('FF'+x.c.slice(1).toUpperCase());ws.getCell(4+i,3).numFmt='0.00';if(x.d.length>55)ws.getRow(4+i).height=30});
+ws.views=[{state:'frozen',ySplit:3,showGridLines:false}];ws.pageSetup.printTitlesRow='1:3'}
+for(const[name,p]of pics){const ws=sheet(name,[],true),w=Math.min(1000,p.w);ws.pageSetup.fitToHeight=1;ws.addImage(wb.addImage({base64:p.url,extension:'png'}),{tl:{col:0,row:0},ext:{width:w,height:w*p.h/p.w}})}
 return new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 const figure=async svg=>{const b=await svgPng(svg),v=svg.viewBox.baseVal;return{w:v.width,h:v.height,url:await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}};
 function kml(){return'<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'+esc(PJ.name||'Borehole locations')+'</name><description>'+esc(PJ.loc)+'</description>'+holes.map(h=>'<Placemark><name>'+esc(h.id)+'</name><description>Depth '+h.depth+' m</description><Point><coordinates>'+h.lon+','+h.lat+',0</coordinates></Point></Placemark>').join('')+'</Document></kml>'}
@@ -359,6 +423,30 @@ panel(W-w-60,H-62,w+45,40);g.fillStyle='#000';g.fillRect(W-w-38,H-36,w,5);g.font
 text('▲',W-45,H-105,30);text('N',W-42,H-80,22,'#fff','bold');text('Imagery: Esri, Maxar, Earthstar Geographics',12,H-14,13);
 cv.hidden=false;$('dlsat').dataset.ready='1';say2('')}
 $('satgo').onclick=satellite;
+function pick(){return holes.find(h=>h.id==$('ebh').value)||holes[0]}
+function explore(){const S=$('ebh'),was=S.value;S.innerHTML=holes.map(h=>'<option>'+esc(h.id)+'</option>').join('');if(holes.some(h=>h.id==was))S.value=was;links();if(LM)marks()}
+function links(){const h=pick();$('elinks').innerHTML=h?[['Open Street View','https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+h.lat+','+h.lon],['Open in Google Maps','https://www.google.com/maps/search/?api=1&query='+h.lat+','+h.lon]].map(([t,u])=>'<a target="_blank" rel="noopener" href="'+u+'">'+t+'</a>').join(''):'Save a borehole first.'}
+var LM=null,pins=null;
+function marks(){pins.clearLayers();for(const h of holes)L.marker([h.lat,h.lon]).addTo(pins).bindTooltip(esc(h.id),{permanent:true,direction:'right'}).bindPopup('<b>'+esc(h.id)+'</b><br>Depth '+h.depth+' m<br>'+h.lat.toFixed(6)+', '+h.lon.toFixed(6))}
+const load=(tag,attr)=>new Promise((ok,no)=>{const e=Object.assign(document.createElement(tag),attr);e.onload=ok;e.onerror=no;document.head.append(e)});
+async function openMap(){const msg=t=>$('emsg').textContent=t,h=pick();if(!h)return msg('Save a borehole first.');
+if(window.claude)return msg('The interactive map cannot load on this claude.ai page. Use the buttons above, or open your own hosted copy (index.html).');
+try{if(!window.L){const base='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';await load('link',{rel:'stylesheet',href:base+'leaflet.min.css'});await load('script',{src:base+'leaflet.min.js'})}}catch(e){return msg('The map did not load. Check your internet connection.')}
+$('emap').hidden=false;msg('');
+if(!LM){const esri=n=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/'+n+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:18,attribution:'Esri, Maxar, Earthstar Geographics'});
+const sat=L.layerGroup([esri('World_Imagery'),esri('Reference/World_Transportation'),esri('Reference/World_Boundaries_and_Places')]),street=esri('World_Street_Map');
+LM=L.map('emap',{layers:[sat]});L.control.layers({'Satellite':sat,'Street map':street},null,{collapsed:false}).addTo(LM);L.control.scale({imperial:false}).addTo(LM);pins=L.layerGroup().addTo(LM)}
+marks();LM.invalidateSize();LM.setView([h.lat,h.lon],18)}
+async function nearby(){const h=pick(),box=$('near');if(!h)return;box.textContent='Searching within 300 m…';
+if(window.claude){box.textContent='This search only works in your own hosted copy.';return}
+try{const q='[out:json][timeout:25];nwr(around:300,'+h.lat+','+h.lon+')[name];out center 100;',r=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q));if(!r.ok)throw 0;
+const seen=new Set(),list=(await r.json()).elements.map(e=>{const t=e.tags,la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,type=t.highway?'Street':t.waterway||t.natural=='water'?'Water':t.amenity||t.shop||t.building||t.landuse||t.man_made||'Feature';
+return{name:t.name,type:String(type).replace(/_/g,' '),m:Math.round(Math.hypot((la-h.lat)*110570,(lo-h.lon)*111320*Math.cos(h.lat*Math.PI/180)))}}).sort((a,b)=>a.m-b.m).filter(f=>!seen.has(f.name)&&seen.add(f.name));
+box.textContent='';if(!list.length){box.textContent='No named places are mapped within 300 m of '+h.id+'.';return}
+for(const f of list){const p=document.createElement('p');p.textContent=f.name+' · '+f.type+(f.type=='Street'||f.type=='Water'?'':' · about '+f.m+' m');box.append(p)}}
+catch(e){box.textContent='The place search is not responding. Try again in a minute.'}}
+$('ebh').onchange=()=>{links();$('near').textContent='';const h=pick();if(LM&&h)LM.setView([h.lat,h.lon],18)};$('eopen').onclick=openMap;$('enear').onclick=nearby;
+
 const toBlob=url=>{const b=atob(url.split(',')[1]);return new Blob([Uint8Array.from(b,c=>c.charCodeAt(0))],{type:'image/png'})};
 function svgPng(svg){return new Promise((ok,no)=>{const c=svg.cloneNode(true),v=svg.viewBox.baseVal,k=Math.min(3,4000/Math.max(v.width,v.height));
 c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',v.width*k);c.setAttribute('height',v.height*k);c.style.minWidth='0';c.style.maxWidth='none';
@@ -371,8 +459,8 @@ dlsat:['satellite_view',async()=>{if(!$('dlsat').dataset.ready)await satellite()
 dlxlsx:['borehole_report',async()=>buildBook([['Log figure',await figure($('logs').querySelector('svg'))],['Location map',await figure($('map'))]]),'xlsx'],dllog:['borehole_logs',()=>svgPng($('logs').querySelector('svg'))],dlmap:['location_map',()=>svgPng($('map'))],
 dlmodel:['3d_ground_model',async()=>toBlob(await Plotly.toImage('model',{format:'png',width:1100,height:850,scale:2}))]};
 for(const b of document.querySelectorAll('[data-dl]')){b.hidden=false;const[name,make,ext='png']=jobs[b.id],out=b.parentNode.nextElementSibling;
-b.onclick=async()=>{if(!holes.length){out.textContent='Save a borehole first.';return}if(b.id.startsWith('dlrs')&&missing()){out.textContent=missing();return}out.textContent='Preparing the file…';
-try{await dl.save({filename:name+'_'+new Date().toISOString().slice(0,10)+'.'+ext,data:await make()});out.textContent='Saved.'}
+b.onclick=async()=>{if(!holes.length){out.textContent='Save a borehole first.';return}if(b.id.startsWith('dlrs')&&missing()){out.textContent=missing();return}const off=offMap();if(off.length&&(b.id=='dlxlsx'||b.id=='dlmap')&&!b.dataset.ok){askMap(b,out,off);return}out.textContent='Preparing the file…';
+try{await dl.save({filename:(PJ.name?PJ.name.replace(/[^A-Za-z0-9]+/g,'_').slice(0,30)+'_':'')+name+'_'+new Date().toISOString().slice(0,10)+'.'+ext,data:await make()});out.textContent='Saved.'}
 catch(e){out.textContent=e&&e.code=='declined'?'Download cancelled.':'Could not save here. Open the page in Chrome and try again.'}}}});
 </script>
 </body>
